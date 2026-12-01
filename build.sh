@@ -69,11 +69,22 @@ if [[ -z "$JAR" ]]; then
 fi
 [[ -n "$JAR" ]] || { echo "jar not found; set JAR or install a JDK"; exit 1; }
 
-IDE_CLASSPATH="$IDE_HOME/lib/*"
+IDE_LIB="$IDE_HOME/lib"
 if [[ "$WSL" == true && "$JAVAC" == *.exe ]]; then
-  IDE_CLASSPATH="$(wslpath -w "$IDE_HOME/lib")\\*"
+  IDE_CLASSPATH="$(wslpath -w "$IDE_LIB")\\*"
+  if [[ -d "$IDE_LIB/modules" ]]; then
+    IDE_CLASSPATH+=";$(wslpath -w "$IDE_LIB/modules")\\*"
+  fi
 elif [[ "$WINDOWS" == true && "$JAVAC" == *.exe ]] && command -v cygpath >/dev/null 2>&1; then
-  IDE_CLASSPATH="$(cygpath -w "$IDE_HOME/lib")/*"
+  IDE_CLASSPATH="$(cygpath -w "$IDE_LIB")\\*"
+  if [[ -d "$IDE_LIB/modules" ]]; then
+    IDE_CLASSPATH+=";$(cygpath -w "$IDE_LIB/modules")\\*"
+  fi
+else
+  IDE_CLASSPATH="$IDE_LIB/*"
+  if [[ -d "$IDE_LIB/modules" ]]; then
+    IDE_CLASSPATH+=":$IDE_LIB/modules/*"
+  fi
 fi
 
 OUT=build
