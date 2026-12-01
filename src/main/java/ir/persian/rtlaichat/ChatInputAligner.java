@@ -107,12 +107,17 @@ public final class ChatInputAligner implements EditorFactoryListener {
 
   private static boolean setBidiFlags(Object view, int wanted) throws ReflectiveOperationException {
     Class<?> viewClass = view.getClass();
-    Field flags = field(viewClass, "myBidiFlags");
-    if (flags.getInt(view) == wanted) return false;
-    flags.setInt(view, wanted);
+    if (!EditorBidiDirection.set(view, wanted)) return false;
 
     Object logicalPositionCache = field(viewClass, "myLogicalPositionCache").get(view);
-    method(logicalPositionCache, "reset", boolean.class).invoke(logicalPositionCache, false);
+    try {
+      Method reset = method(logicalPositionCache, "reset", boolean.class, int.class);
+      int tabSize = (Integer)method(view, "getTabSize").invoke(view);
+      reset.invoke(logicalPositionCache, false, tabSize);
+    }
+    catch (NoSuchMethodException e) {
+      method(logicalPositionCache, "reset", boolean.class).invoke(logicalPositionCache, false);
+    }
     Object textLayoutCache = field(viewClass, "myTextLayoutCache").get(view);
     method(textLayoutCache, "resetToDocumentSize", boolean.class).invoke(textLayoutCache, false);
     Method invalidateFolds = viewClass.getDeclaredMethod("invalidateFoldRegionLayouts");
@@ -140,14 +145,28 @@ public final class ChatInputAligner implements EditorFactoryListener {
   }
 
   private static Field field(Class<?> owner, String name) throws NoSuchFieldException {
-    Field f = owner.getDeclaredField(name);
-    f.setAccessible(true);
-    return f;
+    for (Class<?> type = owner; type != null; type = type.getSuperclass()) {
+      try {
+        Field f = type.getDeclaredField(name);
+        f.setAccessible(true);
+        return f;
+      }
+      catch (NoSuchFieldException ignored) {
+      }
+    }
+    throw new NoSuchFieldException(name + " on " + owner.getName());
   }
 
   private static Method method(Object target, String name, Class<?>... parameters) throws NoSuchMethodException {
-    Method m = target.getClass().getDeclaredMethod(name, parameters);
-    m.setAccessible(true);
-    return m;
+    for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
+      try {
+        Method m = type.getDeclaredMethod(name, parameters);
+        m.setAccessible(true);
+        return m;
+      }
+      catch (NoSuchMethodException ignored) {
+      }
+    }
+    throw new NoSuchMethodException(name + " on " + target.getClass().getName());
   }
 }

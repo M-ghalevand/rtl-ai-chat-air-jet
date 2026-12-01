@@ -5,7 +5,7 @@
 ## نصب
 
 1. `Settings → Plugins → ⚙ → Install Plugin from Disk…`
-2. فایل `dist/persian-rtl-ai-chat-1.0.3.zip` را انتخاب کنید.
+2. فایل `dist/persian-rtl-ai-chat-1.0.4.zip` را انتخاب کنید.
 3. IDE را ری‌استارت کنید.
 
 تنظیمات: `Settings → Tools → Persian RTL for AI Chat`
@@ -35,4 +35,4 @@
 IDE_HOME=~/Applications/PhpStorm.app/Contents ./build.sh
 ```
 
-`test/src/.../AiChatUiHostTest.java` شناسایی hostهای AI Assistant و Air را بررسی می‌کند. `test/src/.../AirMarkdownTextDirectionTest.java` جهت‌بندی HTML و patch renderer را بررسی می‌کند. `test/src/.../PatchSmokeTest.java` چیدمان متن Skia را می‌آزماید.
+`test/src/.../AiChatUiHostTest.java` شناسایی hostهای AI Assistant و Air را بررسی می‌کند. `test/src/.../AirMarkdownTextDirectionTest.java` جهت‌بندی HTML و patch renderer را بررسی می‌کند. `test/src/.../EditorBidiDirectionTest.java` جهت BiDi ورودی را در API قدیمی و snapshot جدید بررسی می‌کند. `test/src/.../PatchSmokeTest.java` چیدمان متن Skia را می‌آزماید.
