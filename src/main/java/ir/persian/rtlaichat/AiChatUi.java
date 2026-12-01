@@ -3,36 +3,42 @@ package ir.persian.rtlaichat;
 import java.awt.Component;
 import java.awt.Window;
 
-/** Helpers to recognise the JetBrains AI Assistant chat UI and to detect RTL text. */
+/** Helpers to recognise supported JetBrains chat UIs and to detect RTL text. */
 final class AiChatUi {
   /** Package of the JetBrains AI Assistant / Junie plugin ({@code com.intellij.ml.llm}). */
   private static final String AI_ASSISTANT_PACKAGE = "com.intellij.ml.llm.";
+  /** Package of the JetBrains Air plugin ({@code com.intellij.air}). */
+  private static final String AIR_PACKAGE = "com.intellij.air.";
 
   private AiChatUi() {
   }
 
   /**
-   * @return {@code TRUE} if the component lives inside AI Assistant UI, {@code FALSE} if it is attached to a window
+   * @return {@code TRUE} if the component lives inside a supported chat UI, {@code FALSE} if it is attached to a window
    * and does not, {@code null} if it is not attached to a window yet (the answer is unknown).
    */
-  static Boolean isInsideAiChat(Component component) {
+  static Boolean isInsideChatUi(Component component) {
     Component c = component;
     Component last = null;
     while (c != null) {
-      if (isAiAssistantClass(c.getClass())) return Boolean.TRUE;
+      if (isChatHostClass(c.getClass())) return Boolean.TRUE;
       last = c;
       c = c.getParent();
     }
     return last instanceof Window ? Boolean.FALSE : null;
   }
 
-  private static boolean isAiAssistantClass(Class<?> type) {
-    // Also look at superclasses: AI Assistant often subclasses platform components.
+  private static boolean isChatHostClass(Class<?> type) {
+    // Also look at superclasses: chat plugins often subclass platform components.
     for (Class<?> t = type; t != null && t != Object.class; t = t.getSuperclass()) {
-      if (t.getName().startsWith(AI_ASSISTANT_PACKAGE)) return true;
+      if (isChatHostClassName(t.getName())) return true;
       if (t.getName().startsWith("javax.swing.") || t.getName().startsWith("java.awt.")) return false;
     }
     return false;
+  }
+
+  static boolean isChatHostClassName(String className) {
+    return className.startsWith(AI_ASSISTANT_PACKAGE) || className.startsWith(AIR_PACKAGE);
   }
 
   static boolean isComposePanel(Component component) {

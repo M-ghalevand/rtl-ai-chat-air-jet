@@ -5,7 +5,7 @@
   <vendor>rtl-ai-chat</vendor>
 
   <description><![CDATA[
-    Right-to-left support for Persian (and Arabic/Hebrew) text in the JetBrains AI Assistant chat.
+    Right-to-left support for Persian (and Arabic/Hebrew) text in JetBrains AI Assistant and Air chat.
     <ul>
       <li>Chat messages (yours and the AI's): each paragraph gets its own direction. A paragraph is RTL and
           right-aligned when it starts with a Persian letter or is mostly Persian; English text and code stay LTR.</li>

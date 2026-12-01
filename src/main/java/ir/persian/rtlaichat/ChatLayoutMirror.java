@@ -59,7 +59,7 @@ final class ChatLayoutMirror {
   }
 
   private static void apply(Component composePanel) {
-    if (mirrored.contains(composePanel) || !Boolean.TRUE.equals(AiChatUi.isInsideAiChat(composePanel))) return;
+    if (mirrored.contains(composePanel) || !Boolean.TRUE.equals(AiChatUi.isInsideChatUi(composePanel))) return;
     composePanel.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
     mirrored.add(composePanel);
   }

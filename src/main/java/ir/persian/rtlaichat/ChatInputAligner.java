@@ -22,13 +22,13 @@ import java.lang.reflect.Method;
 import java.text.Bidi;
 
 /**
- * The AI Assistant prompt box is a regular IntelliJ editor: left-aligned, with the global (usually content-based per
- * line) BiDi base direction. While the prompt is Persian this listener right-aligns it and switches that editor's
- * base direction to RTL, so a line like {@code "API رو چطوری صدا بزنم؟"} reads correctly too.
+ * The AI Assistant and Air prompt boxes are regular IntelliJ editors: left-aligned, with the global (usually
+ * content-based per line) BiDi base direction. While Persian text is present, this listener right-aligns the prompt and
+ * switches its base direction to RTL, so a line like {@code "API رو چطوری صدا بزنم؟"} reads correctly too.
  */
 public final class ChatInputAligner implements EditorFactoryListener {
   private static final Logger LOG = Logger.getInstance(ChatInputAligner.class);
-  private static final Key<Boolean> IN_AI_CHAT = Key.create("persian.rtl.aichat.inAiChat");
+  private static final Key<Boolean> IN_CHAT_UI = Key.create("persian.rtl.aichat.inChatUi");
   private static volatile boolean baseDirectionUnsupported;
 
   @Override
@@ -53,11 +53,11 @@ public final class ChatInputAligner implements EditorFactoryListener {
   static void update(EditorImpl editor) {
     if (editor.isDisposed()) return;
 
-    Boolean inChat = editor.getUserData(IN_AI_CHAT);
+    Boolean inChat = editor.getUserData(IN_CHAT_UI);
     if (inChat == null) {
-      inChat = AiChatUi.isInsideAiChat(editor.getComponent());
+      inChat = AiChatUi.isInsideChatUi(editor.getComponent());
       if (inChat == null) return; // not attached yet, retry on the next change
-      editor.putUserData(IN_AI_CHAT, inChat);
+      editor.putUserData(IN_CHAT_UI, inChat);
     }
     if (!inChat) return;
 
