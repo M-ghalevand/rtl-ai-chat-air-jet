@@ -1,7 +1,7 @@
 <idea-plugin require-restart="true">
   <id>ir.persian.rtlaichat</id>
   <name>Persian RTL for AI Chat</name>
-  <version>1.0.2</version>
+  <version>1.0.3</version>
   <vendor>rtl-ai-chat</vendor>
 
   <description><![CDATA[
@@ -9,6 +9,7 @@
     <ul>
       <li>Chat messages (yours and the AI's): each paragraph gets its own direction. A paragraph is RTL and
           right-aligned when it starts with a Persian letter or is mostly Persian; English text and code stay LTR.</li>
+      <li>Air Markdown messages are direction-aware; support follows Air's internal Markdown renderer.</li>
       <li>The prompt box switches to RTL (direction and alignment) while the prompt is Persian.</li>
       <li>Optional: mirror the whole chat panel to an RTL layout.</li>
     </ul>

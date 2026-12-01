@@ -23,17 +23,30 @@ public final class RtlApplier implements AppLifecycleListener {
     RtlSettings settings = RtlSettings.getInstance();
     boolean contentDirection = settings.contentDirection;
     ApplicationManager.getApplication().executeOnPooledThread(() -> {
+      Throwable failure = null;
       try {
         ComposeTextDirectionPatch.setEnabled(contentDirection);
-        lastError = null;
       }
       catch (Throwable t) {
-        lastError = t.toString();
+        failure = t;
         LOG.warn("Cannot apply the Compose RTL text direction patch", t);
+      }
+      try {
+        AirMarkdownTextDirectionPatch.setEnabled(contentDirection);
+      }
+      catch (Throwable t) {
+        if (failure == null) failure = t;
+        else failure.addSuppressed(t);
+        LOG.warn("Cannot apply the Air Markdown RTL text direction patch", t);
+      }
+      if (failure == null) {
+        lastError = null;
+      }
+      else {
+        lastError = failure.toString();
         NotificationGroupManager.getInstance().getNotificationGroup("Persian RTL AI Chat")
-          .createNotification("Persian RTL for AI Chat",
-                              "Could not enable RTL for chat messages: " + t.getMessage(),
-                              NotificationType.WARNING)
+          .createNotification("Persian RTL for AI Chat", "Could not enable RTL for chat messages: " + failure.getMessage(),
+                             NotificationType.WARNING)
           .notify(null);
       }
     });
@@ -45,7 +58,10 @@ public final class RtlApplier implements AppLifecycleListener {
 
   static String status() {
     if (lastError != null) return "Error: " + lastError;
-    if (!ComposeTextDirectionPatch.isEnabled()) return "Message direction patch is off";
+    if (!ComposeTextDirectionPatch.isEnabled() && !AirMarkdownTextDirectionPatch.isEnabled()) {
+      return "Message direction patch is off";
+    }
+    if (AirMarkdownTextDirectionPatch.isPatched()) return "Message direction patch is active for Air";
     if (ComposeTextDirectionPatch.isPatched()) return "Message direction patch is active";
     return "Message direction patch is waiting for the chat to open";
   }

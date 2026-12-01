@@ -5,7 +5,7 @@
 ## نصب
 
 1. `Settings → Plugins → ⚙ → Install Plugin from Disk…`
-2. فایل `dist/persian-rtl-ai-chat-1.0.2.zip` را انتخاب کنید.
+2. فایل `dist/persian-rtl-ai-chat-1.0.3.zip` را انتخاب کنید.
 3. IDE را ری‌استارت کنید.
 
 تنظیمات: `Settings → Tools → Persian RTL for AI Chat`
@@ -21,7 +21,7 @@
 ## نحوه کار (فنی)
 
 - چت AI Assistant با Compose/Jewel رسم می‌شود. Compose وقتی جهت متن مشخص نشده باشد، آن را از جهت چیدمان می‌گیرد، که در IDE همیشه LTR است. بعضی نمایشگرهای Markdown جهت LTR را صریحاً تنظیم می‌کنند. پلاگین با یک agent کوچک که به خود IDE وصل می‌شود (`-Djdk.attach.allowAttachSelf=true` به‌صورت پیش‌فرض در IDEهای JetBrains فعال است)، مرحلهٔ نهایی تعیین جهت پاراگراف را هم اصلاح می‌کند تا پاسخ فارسی در هر دو حالت راست‌به‌چپ شود. این تغییر روی همه متن‌های Compose در IDE اثر دارد، اما فقط پاراگراف‌های فارسی/عربی/عبری را تغییر می‌دهد. با خاموش کردن گزینه، patch برداشته می‌شود.
-- Air در IDE نیز پشتیبانی می‌شود: افزونه کادر ورودی را با شناسایی اجداد UI در package افزونهٔ Air پیدا می‌کند. جهت پیام‌ها در Air به استفادهٔ آن از همان پیاده‌سازی Compose بستگی دارد.
+- در Air، پنل ورودی با شناسایی اجداد UI پیدا می‌شود و پیام‌ها از Markdown به HTML در `MarkdownPanel`/`JBHtmlPane` تبدیل می‌شوند. پلاگین HTML را پیش از نمایش طوری اصلاح می‌کند که پاراگراف‌های فارسی RTL و کد/انگلیسی LTR باشند. این اتصال به renderer داخلی Air وابسته است و با تغییر نسخهٔ Air ممکن است به‌روزرسانی بخواهد.
 - کادر پرامپت یک editor معمولی IntelliJ است. پلاگین فقط برای همان editor جهت BiDi را روی RTL می‌گذارد و آن را راست‌چین می‌کند.
 - editor الگوریتم BiDi را برای هر token جداگانه اجرا می‌کند و lexer کادر پرامپت (زبان `ChatInput`) هر کلمه را یک token جدا حساب می‌کند. برای همین «سلام خوبی» به‌صورت «خوبی سلام» نمایش داده می‌شد. پلاگین برای زبان `ChatInput` یک `bidiRegionsSeparator` ثبت می‌کند تا هر خط یک پاراگراف BiDi حساب شود، همان رفتاری که plain text دارد.
 - پیام‌هایی که قبل از فعال شدن پلاگین رسم شده‌اند، بعد از باز و بسته کردن چت درست نمایش داده می‌شوند.
@@ -35,4 +35,4 @@
 IDE_HOME=~/Applications/PhpStorm.app/Contents ./build.sh
 ```
 
-`test/src/.../AiChatUiHostTest.java` شناسایی hostهای AI Assistant و Air را بررسی می‌کند. `test/src/.../PatchSmokeTest.java` بدون IDE بررسی می‌کند که patch واقعاً چیدمان متن Skia را عوض می‌کند (قبل/بعد/برگرداندن patch).
+`test/src/.../AiChatUiHostTest.java` شناسایی hostهای AI Assistant و Air را بررسی می‌کند. `test/src/.../AirMarkdownTextDirectionTest.java` جهت‌بندی HTML و patch renderer را بررسی می‌کند. `test/src/.../PatchSmokeTest.java` چیدمان متن Skia را می‌آزماید.
